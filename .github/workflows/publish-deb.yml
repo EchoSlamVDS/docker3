@@ -67,16 +67,15 @@ jobs:
         run: |
           set -euo pipefail
           DEB=$(basename "${{ steps.pack.outputs.deb_path }}")
-          # Стандартный Debian-путь deploy-загрузки в hosted APT Nexus:
-          # /repository/<repo>/deb/binary/<dist>/<component>/<binary>/binary/<arch>/<file>.deb
-          URL="http://${{ secrets.NEXUS_HOST }}:8081/repository/syspulse/deb/binary/${{ env.APT_DIST }}/${{ env.APT_COMPONENT }}/syspulse/binary/amd64/${DEB}"
+          URL="http://${{ secrets.NEXUS_HOST }}:8081/repository/syspulse/"
 
           curl --fail --silent --show-error \
             --user "${{ secrets.NEXUS_USER }}:${{ secrets.NEXUS_PASSWORD }}" \
-            -H "Content-Type: application/vnd.debian.binary-package" \
-            --upload-file "${{ steps.pack.outputs.deb_path }}" \
+            -H "Content-Type: multipart/form-data" \
+            --data-binary "@${{ steps.pack.outputs.deb_path }}" \
             "${URL}"
           echo "✅ Package ${DEB} deployed to Nexus APT repository 'syspulse'."
+
 
       # ── 4. Верификация установки через apt в чистом Ubuntu ──────────
       - name: Verify install via apt in Ubuntu container
